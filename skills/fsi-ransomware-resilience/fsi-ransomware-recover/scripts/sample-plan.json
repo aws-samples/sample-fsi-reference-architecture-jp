@@ -1,0 +1,109 @@
+{
+  "generated_date": "2026-07-04",
+  "region": "ap-northeast-1",
+  "account_id": "123456789012",
+  "assessment_source": "phase1-assessment-example.json",
+  "protected_resources_summary": {
+    "total_count": 3,
+    "resource_types": ["EBS", "EFS", "S3"]
+  },
+  "plans": [
+    {
+      "plan_name": "monthly_restore_test",
+      "schedule": "cron(0 2 1 * ? *)",
+      "schedule_timezone": "UTC",
+      "schedule_description": "毎月1日 02:00 UTC (11:00 JST)",
+      "schedule_rationale": "月次の定期リストアテストで復旧可能性を継続的に検証しつつ、テストコストを最小化",
+      "start_window_hours": 2,
+      "recovery_point_selection": "LATEST",
+      "recovery_point_age_days": 7,
+      "include_vaults": [
+        "arn:aws:backup:ap-northeast-1:123456789012:backup-vault:Default"
+      ],
+      "selections": [
+        {
+          "selection_name": "sel_ebs_critical",
+          "resource_type": "EBS",
+          "protected_resource_arns": [
+            "arn:aws:ec2:ap-northeast-1:123456789012:volume/vol-0123456789abcdef0"
+          ],
+          "validation_window_hours": 1,
+          "priority": "A",
+          "priority_rationale": "データストア系 - 復旧不能時のインパクト最大",
+          "validation_recommendation": {
+            "level": "RESTORE_ONLY",
+            "check_description": "EBSボリュームのリストア完了を確認",
+            "implementation": "AWS Backup native (no Lambda required)"
+          },
+          "metadata_overrides": null,
+          "notes": ""
+        },
+        {
+          "selection_name": "sel_efs_storage",
+          "resource_type": "EFS",
+          "protected_resource_arns": [
+            "arn:aws:elasticfilesystem:ap-northeast-1:123456789012:file-system/fs-0123456789abcdef0"
+          ],
+          "validation_window_hours": 2,
+          "priority": "B",
+          "priority_rationale": "ストレージ系 - データ量が大きく復旧に時間がかかるが即時影響は限定的",
+          "validation_recommendation": {
+            "level": "DATA_INTEGRITY",
+            "check_description": "EFSマウント + ファイル存在確認",
+            "implementation": "EventBridge + Lambda"
+          },
+          "metadata_overrides": null,
+          "notes": ""
+        },
+        {
+          "selection_name": "sel_s3_archive",
+          "resource_type": "S3",
+          "protected_resource_arns": [
+            "arn:aws:s3:::example-restore-testing-bucket"
+          ],
+          "validation_window_hours": 1,
+          "priority": "B",
+          "priority_rationale": "ストレージ系 - オブジェクト数確認で整合性検証可能",
+          "validation_recommendation": {
+            "level": "DATA_INTEGRITY",
+            "check_description": "S3バケットオブジェクト数比較",
+            "implementation": "EventBridge + Lambda"
+          },
+          "metadata_overrides": null,
+          "notes": ""
+        }
+      ]
+    }
+  ],
+  "environment_constraints": {
+    "default_vpc_exists": true,
+    "restore_iam_role_exists": true,
+    "subnet_override_required": false,
+    "cross_account": false,
+    "vault_source": "Default"
+  },
+  "iam_requirements": {
+    "role_name": "AWSBackupDefaultServiceRole",
+    "managed_policies": [
+      "AWSBackupServiceRolePolicyForRestores",
+      "AWSBackupServiceRolePolicyForS3Restore"
+    ],
+    "trust_service": "backup.amazonaws.com"
+  },
+  "cost_estimate": {
+    "evaluation_cost_usd": 0,
+    "resource_cost_usd": 9.0,
+    "total_monthly_usd": 9.0,
+    "breakdown": [
+      {"item": "EBS restore (1x/month, 50GB)", "unit_cost": "$0.10/GB", "quantity": "50GB", "monthly_cost_usd": 5.0},
+      {"item": "EFS restore (1x/month)", "unit_cost": "$0.043/GB", "quantity": "50GB", "monthly_cost_usd": 2.15},
+      {"item": "S3 restore (1x/month)", "unit_cost": "minimal", "quantity": "1 restore", "monthly_cost_usd": 1.85}
+    ]
+  },
+  "next_steps": [
+    "1. CloudFormationテンプレートでリストアテスト計画をデプロイ",
+    "2. 初回テスト実行を確認（翌月1日）",
+    "3. Phase 3 (Evaluate) で実行結果を評価",
+    "4. EFS/S3用のバリデーションLambdaを実装（DATA_INTEGRITY）"
+  ]
+}

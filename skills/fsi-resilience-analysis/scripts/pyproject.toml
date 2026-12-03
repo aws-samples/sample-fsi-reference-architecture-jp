@@ -1,0 +1,22 @@
+[project]
+name = "fsi-resilience-analysis-scripts"
+version = "1.0.0"
+description = "IaC analysis and radar chart generation scripts for fsi-resilience-analysis"
+requires-python = ">=3.9"
+dependencies = [
+    "pyyaml>=6.0.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.ruff]
+# FSI-RA プロジェクト標準の行長（レビュースキルの ruff.toml と一致）
+line-length = 100
+
+[tool.ruff.lint.per-file-ignores]
+# HTML/SVG テンプレートは 1 行で表現するのが自然で、分割するとテンプレートの
+# 可読性・忠実性を損なうため E501 を許容する。
+"generate_radar_chart.py" = ["E501"]

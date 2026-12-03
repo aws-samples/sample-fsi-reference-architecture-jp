@@ -1,0 +1,219 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Restore Testing Plan Parameter Sheet",
+  "description": "Phase 2 (Plan) output: structured restore testing plan generated through interactive dialogue",
+  "type": "object",
+  "required": ["generated_date", "region", "account_id", "assessment_source", "plans"],
+  "properties": {
+    "generated_date": {
+      "type": "string",
+      "format": "date",
+      "description": "Plan generation date (YYYY-MM-DD)"
+    },
+    "region": {
+      "type": "string",
+      "description": "Target AWS region"
+    },
+    "account_id": {
+      "type": "string",
+      "description": "Target AWS account ID"
+    },
+    "assessment_source": {
+      "type": "string",
+      "description": "Path/reference to automated or hand-off Phase 1 JSON, or the literal interactive-hearing when based on an interactive assessment summary"
+    },
+    "protected_resources_summary": {
+      "type": "object",
+      "description": "Summary of protected resources from Phase 1",
+      "properties": {
+        "total_count": { "type": "integer" },
+        "resource_types": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "plans": {
+      "type": "array",
+      "description": "One or more restore testing plans to create",
+      "items": {
+        "type": "object",
+        "required": ["plan_name", "schedule", "schedule_timezone", "start_window_hours", "recovery_point_selection", "recovery_point_age_days", "include_vaults", "selections"],
+        "properties": {
+          "plan_name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]+$",
+            "description": "Restore testing plan name. AWS Backup allows only alphanumeric characters and underscores (no hyphens), e.g. monthly_restore_test"
+          },
+          "schedule": {
+            "type": "string",
+            "description": "Cron expression for test frequency (e.g. cron(0 2 1 * ? *))"
+          },
+          "schedule_timezone": {
+            "type": "string",
+            "description": "IANA timezone for evaluating the cron expression (e.g. Asia/Tokyo). Maps to ScheduleExpressionTimezone in CloudFormation. If omitted, the cron expression is evaluated in UTC. REQUIRED whenever the user specifies an execution time in a non-UTC timezone."
+          },
+          "schedule_description": {
+            "type": "string",
+            "description": "Human-readable schedule description in Japanese (e.g. 毎月1日 02:00 UTC)"
+          },
+          "schedule_rationale": {
+            "type": "string",
+            "description": "Rationale for chosen frequency (e.g. RTO/RPO targets, change frequency, cost)"
+          },
+          "start_window_hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 168,
+            "description": "Explicitly confirmed hours allowed for a test to start after its scheduled time. This skill proposes 1 hour; AWS uses 24 hours when the property is omitted."
+          },
+          "recovery_point_selection": {
+            "type": "string",
+            "enum": ["LATEST", "RANDOM"],
+            "description": "Recovery point selection strategy"
+          },
+          "recovery_point_age_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 365,
+            "description": "Required recovery point selection window in days (maps to SelectionWindowDays). Must be explicitly confirmed and match the Step 6 draft."
+          },
+          "include_vaults": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 },
+            "description": "Vault ARNs or explicit wildcard patterns used by RecoveryPointSelection.IncludeVaults. Required; use [\"*\"] only when targeting every vault is intentional and approved."
+          },
+          "selections": {
+            "type": "array",
+            "description": "Resource selections for this plan",
+            "items": {
+              "type": "object",
+              "required": ["selection_name", "resource_type", "protected_resource_arns", "validation_window_hours", "priority"],
+              "properties": {
+                "selection_name": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_]+$",
+                  "description": "Selection name. AWS Backup allows only alphanumeric characters and underscores (no hyphens), e.g. sel_rds_critical"
+                },
+                "resource_type": {
+                  "type": "string",
+                  "enum": ["Aurora", "DocumentDB", "DynamoDB", "EBS", "EC2", "EFS", "FSx", "Neptune", "RDS", "S3"],
+                  "description": "AWS resource type"
+                },
+                "protected_resource_arns": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": { "type": "string", "minLength": 1 },
+                  "description": "Exact protected resource ARNs or explicit wildcard patterns used by ProtectedResourceArns. Required; use [\"*\"] only when targeting every protected resource of this type is intentional and approved."
+                },
+                "validation_window_hours": {
+                  "type": ["integer", "null"],
+                  "minimum": 0,
+                  "maximum": 168,
+                  "description": "Hours for validation after restore completes. null = no validation"
+                },
+                "priority": {
+                  "type": "string",
+                  "enum": ["A", "B", "C"],
+                  "description": "Implementation priority (A=immediate, B=1 month, C=2 months)"
+                },
+                "priority_rationale": {
+                  "type": "string",
+                  "description": "Reason for this priority assignment"
+                },
+                "validation_recommendation": {
+                  "type": "object",
+                  "description": "Recommended validation approach",
+                  "properties": {
+                    "level": {
+                      "type": "string",
+                      "enum": ["RESTORE_ONLY", "DATA_INTEGRITY"],
+                      "description": "RESTORE_ONLY = confirm restore succeeds; DATA_INTEGRITY = verify data content"
+                    },
+                    "check_description": {
+                      "type": "string",
+                      "description": "Description of recommended check (e.g. DB接続 + SELECT COUNT(*))"
+                    },
+                    "implementation": {
+                      "type": "string",
+                      "description": "Implementation approach (e.g. EventBridge + Lambda)"
+                    }
+                  }
+                },
+                "metadata_overrides": {
+                  "type": ["object", "null"],
+                  "description": "Restore metadata overrides passed to RestoreMetadataOverrides. Use only keys documented as overridable for the resource type (https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing-inferred-metadata.html); never guess keys or values. Examples: dbSubnetGroupName for RDS/Aurora/DocumentDB/Neptune without a default VPC; subnetId for EC2. List values such as vpcSecurityGroupIds must be JSON-array strings",
+                  "propertyNames": { "pattern": "^[A-Za-z][A-Za-z0-9.]*$" },
+                  "additionalProperties": { "type": "string" }
+                },
+                "notes": {
+                  "type": "string",
+                  "description": "Additional notes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "environment_constraints": {
+      "type": "object",
+      "description": "Detected environment constraints affecting restore testing",
+      "properties": {
+        "default_vpc_exists": { "type": "boolean" },
+        "restore_iam_role_exists": { "type": "boolean" },
+        "subnet_override_required": { "type": "boolean" },
+        "cross_account": { "type": "boolean" },
+        "vault_source": {
+          "type": "string",
+          "description": "Which vaults to source recovery points from"
+        }
+      }
+    },
+    "iam_requirements": {
+      "type": "object",
+      "description": "IAM role/policy requirements for restore testing",
+      "properties": {
+        "role_name": { "type": "string" },
+        "role_arn": {
+          "type": "string",
+          "description": "Full ARN of the restore IAM role, including any role path (e.g. arn:aws:iam::123456789012:role/service-role/AWSBackupDefaultServiceRole). Use the value detected by Phase 1 (environment_readiness.restore_iam_role_arn) when available; generate_cfn.py prefers this over role_name."
+        },
+        "managed_policies": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "trust_service": { "type": "string" }
+      }
+    },
+    "cost_estimate": {
+      "type": "object",
+      "description": "Monthly cost estimate",
+      "properties": {
+        "evaluation_cost_usd": { "type": "number" },
+        "resource_cost_usd": { "type": "number" },
+        "total_monthly_usd": { "type": "number" },
+        "breakdown": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": { "type": "string" },
+              "unit_cost": { "type": "string" },
+              "quantity": { "type": "string" },
+              "monthly_cost_usd": { "type": "number" }
+            }
+          }
+        }
+      }
+    },
+    "next_steps": {
+      "type": "array",
+      "description": "Ordered list of implementation steps",
+      "items": { "type": "string" }
+    }
+  }
+}

@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  評価結果レポート テンプレート (assessment-report-template.html)
+  =====================================================================
+  本ファイルは fsi-ransomware-recover Skill の対話型モード Phase 1 で
+  生成する評価結果レポートのテンプレートである。AI エージェントは本テンプレートの
+  スタイル・セクション構造・配色・フォントを完全に踏襲し、データ部分
+  (お客様情報・評価結果) のみを差し替える形でレポートを生成する。
+
+  本ファイル内のデータは特定のお客様環境を想定したサンプルである。
+  実際の生成時はお客様の入力情報・評価結果に置き換えること。
+
+  詳細な仕様は同階層の template-spec.md を参照する。
+  =====================================================================
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Backup リストアテスト準備状況評価レポート</title>
+<style>
+  :root {
+    /* 表紙・アクセント */
+    --navy-1: #0F2942;
+    --navy-2: #1E4D7B;
+    --teal: #1A7F8E;
+    --teal-light: #CCFBF1;
+    --gold: #C9A961;
+    --primary-light: #E8EEF7;
+    /* テキスト・背景 */
+    --text: #1F2933;
+    --text-muted: #5A6677;
+    --border: #E2E8F0;
+    --bg-page: #F4F6FA;
+    --bg-card: #F7F9FC;
+    --bg-soft: #FAFBFC;
+    /* 判定色 */
+    --green: #2E7D32;
+    --green-bg: #E8F5E9;
+    --green-row: #F5FBF5;
+    --yellow: #D69E2E;
+    --yellow-bg: #FFFFF0;
+    --yellow-row: #FEFCE8;
+    --orange: #DD6B20;
+    --orange-bg: #FFF4D9;
+    --orange-row: #FFFBF0;
+    --red: #C62828;
+    --red-bg: #FFE3E3;
+    --red-row: #FFF5F5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+    color: var(--text);
+    line-height: 1.75;
+    background: var(--bg-page);
+    margin: 0;
+    padding: 32px 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto 32px;
+    background: var(--bg-card);
+    box-shadow: 0 8px 32px rgba(15, 41, 66, 0.10), 0 2px 8px rgba(15, 41, 66, 0.06);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  /* 表紙 */
+  .cover {
+    background: linear-gradient(135deg, var(--navy-1) 0%, var(--navy-2) 60%, var(--teal) 100%);
+    color: #fff;
+    padding: 64px 72px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: "";
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(201,169,97,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+  }
+  .cover .label {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    font-weight: 600;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .cover .phase-nav {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+    margin-bottom: 16px;
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .cover .phase-nav .phase {
+    font-size: 12px;
+    line-height: 1.3;
+    padding: 5px 12px;
+    border-radius: 6px;
+    color: rgba(255,255,255,0.6);
+    border: 1px solid rgba(255,255,255,0.3);
+    text-align: center;
+  }
+  .cover .phase-nav .phase .ja { font-weight: 600; display: block; }
+  .cover .phase-nav .phase .en {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 1px;
+  }
+  .cover .phase-nav .phase.active {
+    color: var(--navy-1);
+    background: var(--gold);
+    border-color: var(--gold);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .cover h1 {
+    font-size: 34px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+    position: relative;
+  }
+  .cover .subtitle {
+    color: rgba(255,255,255,0.85);
+    font-size: 16px;
+    margin: 0;
+    position: relative;
+  }
+  .cover .date {
+    margin-top: 32px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 16px;
+    position: relative;
+    letter-spacing: 0.03em;
+  }
+  /* 本文コンテナ */
+  .body { padding: 56px 72px; }
+  /* このレポートについて */
+  .about {
+    background: linear-gradient(135deg, #F8FAFC 0%, #EEF4FA 100%);
+    border-left: 3px solid var(--teal);
+    padding: 20px 24px;
+    margin: 0 0 40px;
+    font-size: 14px;
+    line-height: 1.9;
+    border-radius: 0 8px 8px 0;
+  }
+  .about h2 {
+    font-size: 11px;
+    color: var(--teal);
+    margin: 0 0 8px;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+  .about p { margin: 0 0 10px; }
+  .about p:last-child { margin-bottom: 0; }
+  /* セクション見出し */
+  h2.section {
+    font-size: 22px;
+    color: var(--navy-1);
+    margin: 48px 0 20px;
+    padding: 0 0 12px;
+    border-bottom: 2px solid var(--navy-1);
+    position: relative;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  h2.section::after {
+    content: "";
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 60px; height: 2px;
+    background: var(--gold);
+  }
+  /* 評価サマリブロック */
+  .summary-block {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    gap: 40px;
+    align-items: center;
+    margin: 20px 0 24px;
+    padding: 36px 32px;
+    background: linear-gradient(135deg, var(--teal-light) 0%, #ffffff 55%, var(--primary-light) 100%);
+    border-radius: 16px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 6px 24px rgba(15,41,66,0.10), 0 2px 6px rgba(15,41,66,0.06);
+  }
+  .pie-wrap { display: flex; justify-content: center; position: relative; z-index: 1; }
+  .pie-wrap svg { width: 200px; height: 200px; filter: drop-shadow(0 4px 16px rgba(15,41,66,0.12)); }
+  .legend { font-size: 14px; position: relative; z-index: 1; }
+  .legend-row {
+    display: flex;
+    align-items: center;
+    padding: 10px 14px;
+    border-radius: 8px;
+    margin-bottom: 4px;
+  }
+  .legend-row.r-green { background: rgba(46, 125, 50, 0.08); }
+  .legend-row.r-yellow { background: rgba(214, 158, 46, 0.10); }
+  .legend-row.r-orange { background: rgba(221, 107, 32, 0.10); }
+  .legend-row.r-red { background: rgba(198, 40, 40, 0.08); }
+  .legend-row.r-unknown { background: rgba(90, 102, 119, 0.08); }
+  .legend-swatch {
+    width: 12px; height: 12px;
+    border-radius: 3px;
+    margin-right: 12px;
+    flex-shrink: 0;
+  }
+  .legend-label { flex: 1; font-weight: 600; }
+  .legend-value { color: var(--text-muted); font-size: 13px; }
+  .legend-value strong { color: var(--text); margin-right: 4px; font-weight: 700; font-size: 16px; }
+  /* 総合評価 */
+  h3.minor {
+    font-size: 12px;
+    color: var(--teal);
+    letter-spacing: 0.2em;
+    font-weight: 700;
+    margin: 32px 0 12px;
+    text-transform: uppercase;
+  }
+  .overall-comment {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--gold);
+    padding: 24px 28px;
+    margin: 0 0 24px;
+    font-size: 14px;
+    line-height: 1.95;
+    border-radius: 0 8px 8px 0;
+    box-shadow: 0 4px 14px rgba(15,41,66,0.08);
+  }
+  .overall-comment p { margin: 0 0 12px; }
+  .overall-comment p:last-child { margin-bottom: 0; }
+  .overall-comment strong { color: var(--red); font-weight: 700; }
+  /* テーブル */
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 12px 0 24px;
+    font-size: 13.5px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15,41,66,0.08);
+  }
+  th {
+    background: linear-gradient(180deg, var(--navy-1) 0%, var(--navy-2) 100%);
+    color: #fff;
+    text-align: left;
+    padding: 14px 16px;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+  td {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  table.eval-summary td:nth-child(2) { font-weight: 700; color: var(--navy-1); }
+  table.eval-summary tr.row-green td { background: var(--green-row); }
+  table.eval-summary tr.row-yellow td { background: var(--yellow-row); }
+  table.eval-summary tr.row-orange td { background: var(--orange-row); }
+  table.eval-summary tr.row-red td { background: var(--red-row); }
+  table.input-table tbody tr:nth-child(even) td { background: var(--bg-soft); }
+  /* 判定バッジ */
+  .verdict {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .verdict.green { color: var(--green); background: var(--green-bg); }
+  .verdict.yellow { color: var(--yellow); background: var(--yellow-bg); }
+  .verdict.orange { color: var(--orange); background: var(--orange-bg); }
+  .verdict.red { color: var(--red); background: var(--red-bg); }
+  .verdict.unknown { color: var(--text-muted); background: #EDF1F5; }
+  /* 評価項目カード */
+  .item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 18px 0 20px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15,41,66,0.08);
+  }
+  .item-header {
+    padding: 14px 22px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .item-header.green { background: linear-gradient(180deg, var(--green) 0%, #1F5F22 100%); }
+  .item-header.yellow { background: linear-gradient(180deg, var(--yellow) 0%, #9A7B1C 100%); }
+  .item-header.orange { background: linear-gradient(180deg, var(--orange) 0%, #A0501A 100%); }
+  .item-header.red { background: linear-gradient(180deg, var(--red) 0%, #931E1E 100%); }
+  .item-header.unknown { background: linear-gradient(180deg, #5A6677 0%, #3D4756 100%); }
+  .item-header .num {
+    background: rgba(255,255,255,0.22);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; flex-shrink: 0;
+  }
+  .item-header .title { flex: 1; font-weight: 700; font-size: 16px; }
+  .item-header .verdict-inline {
+    background: rgba(255,255,255,0.22);
+    padding: 4px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .item-body { padding: 22px 26px; }
+  .item-body h4 {
+    font-size: 13px;
+    color: var(--navy-1);
+    margin: 16px 0 6px;
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 4px;
+    font-weight: 700;
+  }
+  .item-body h4:first-child { margin-top: 0; }
+  .item-body p { margin: 0 0 8px; font-size: 14px; }
+  .item-body ul { margin: 4px 0 8px; padding-left: 24px; font-size: 14px; }
+  .item-body li { margin-bottom: 4px; }
+  .scenario {
+    background: var(--bg-soft);
+    border-left: 3px solid var(--red);
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 13px;
+    border-radius: 0 6px 6px 0;
+  }
+  .scenario.mitigated { border-left-color: var(--green); }
+  /* 次のステップ */
+  .next-steps {
+    background: linear-gradient(135deg, #F8FAFC 0%, #EEF4FA 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 32px 0 0;
+  }
+  .next-steps h3 {
+    color: var(--teal);
+    font-size: 14px;
+    margin: 0 0 12px;
+    font-weight: 700;
+  }
+  .next-steps ul { padding-left: 20px; font-size: 14px; }
+  .next-steps li { margin-bottom: 6px; }
+  /* フッター */
+  footer {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 72px;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  /* 印刷 */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { box-shadow: none; margin: 0; border-radius: 0; }
+    .cover { padding: 40px 56px 36px; }
+    .body { padding: 40px 56px; }
+    h2.section { page-break-after: avoid; }
+    .item { page-break-inside: avoid; }
+    .summary-block { page-break-inside: avoid; }
+  }
+  @media (max-width: 768px) {
+    .cover { padding: 40px 24px 32px; }
+    .cover h1 { font-size: 24px; }
+    .body { padding: 32px 24px; }
+    .summary-block { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- 表紙 -->
+  <div class="cover">
+    <div class="label">AWS BACKUP RESTORE TESTING — PHASE 1</div>
+    <h1>リストアテスト準備状況<br>評価レポート</h1>
+    <div class="phase-nav">
+      <span class="phase active"><span class="ja">評価</span><span class="en">Assess</span></span>
+      <span class="phase"><span class="ja">計画</span><span class="en">Plan</span></span>
+      <span class="phase"><span class="ja">検証</span><span class="en">Evaluate</span></span>
+    </div>
+    <p class="subtitle">AWS Backup 構成の自動分析に基づくギャップ評価</p>
+    <div class="date">GENERATED — 2026-07-04 | Region: ap-northeast-1</div>
+  </div>
+
+  <div class="body">
+
+    <!-- このレポートについて -->
+    <div class="about">
+      <h2>ABOUT THIS REPORT</h2>
+      <p>本レポートは、AWS Backup の構成をリストアテスト準備状況の観点で評価した結果をまとめたものである。評価項目は AWS 公式ドキュメント、AWS Well-Architected Framework、およびセキュリティベストプラクティスに基づいており、バックアップの「取得」だけでなく「復旧可能性の検証」が適切に計画・実行されているかを体系的に確認する。</p>
+      <p>本レポートは規制適合性を判定・保証するものではない。コンプライアンス判断は貴社の規制対応部門にご確認いただきたい。</p>
+    </div>
+
+    <!-- 評価サマリ -->
+    <h2 class="section">評価サマリ</h2>
+    <div class="summary-block">
+      <div class="pie-wrap">
+        <svg viewBox="0 0 42 42" role="img" aria-label="判定サマリ円グラフ">
+          <circle cx="21" cy="21" r="15.9155" fill="#fff" stroke="#F1F4F8" stroke-width="6"/>
+          <!-- 母数 N=5: 7 項目のうち Check 2/3 は「対象外（計画なし）」で N から除く（「不明（要確認）」なら N に含める — spec「不明判定の扱い」）。
+               dasharray = "p 100-p", offset = -累積p（規則は template-spec.md「円グラフ」）。n=0 の ORANGE は circle ごと省略 -->
+          <!-- GREEN: 3/5 = 60.0% -->
+          <circle cx="21" cy="21" r="15.9155" fill="transparent"
+                  stroke="#2E7D32" stroke-width="6"
+                  stroke-dasharray="60.0 40.0" stroke-dashoffset="0"
+                  transform="rotate(-90 21 21)"/>
+          <!-- YELLOW: 1/5 = 20.0% -->
+          <circle cx="21" cy="21" r="15.9155" fill="transparent"
+                  stroke="#D69E2E" stroke-width="6"
+                  stroke-dasharray="20.0 80.0" stroke-dashoffset="-60.0"
+                  transform="rotate(-90 21 21)"/>
+          <!-- RED: 1/5 = 20.0% -->
+          <circle cx="21" cy="21" r="15.9155" fill="transparent"
+                  stroke="#C62828" stroke-width="6"
+                  stroke-dasharray="20.0 80.0" stroke-dashoffset="-80.0"
+                  transform="rotate(-90 21 21)"/>
+          <text x="21" y="20" text-anchor="middle" style="font-size:5px; fill:#0F2942; font-weight:800;">全 5 項目</text>
+          <text x="21" y="26" text-anchor="middle" style="font-size:3px; fill:#5A6677;">対象外 2 項目を除く</text>
+        </svg>
+      </div>
+      <div class="legend">
+        <div class="legend-row r-green">
+          <span class="legend-swatch" style="background:#2E7D32"></span>
+          <span class="legend-label">GREEN</span>
+          <span class="legend-value"><strong>3 件</strong>(60.0%)</span>
+        </div>
+        <div class="legend-row r-yellow">
+          <span class="legend-swatch" style="background:#D69E2E"></span>
+          <span class="legend-label">YELLOW</span>
+          <span class="legend-value"><strong>1 件</strong>(20.0%)</span>
+        </div>
+        <div class="legend-row r-red">
+          <span class="legend-swatch" style="background:#C62828"></span>
+          <span class="legend-label">RED</span>
+          <span class="legend-value"><strong>1 件</strong>(20.0%)</span>
+        </div>
+        <!-- 「対象外（計画なし）」は「不明（要確認）」とは別物。判定を保留した項目ではなく、Check 1 に集約されるため
+             母数 N・円グラフのセグメントには含めない（template-spec.md「不明判定の扱い」）。凡例には集計外として件数だけ示す。
+             ヒアリングで「わからない」と回答された「不明（要確認）」は、これと異なり N に含めて #5A6677 のセグメントを描く -->
+        <div class="legend-row r-unknown">
+          <span class="legend-swatch" style="background:#5A6677"></span>
+          <span class="legend-label">対象外（計画なし）</span>
+          <span class="legend-value"><strong>2 件</strong>(集計外)</span>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="minor">Overall Assessment</h3>
+    <div class="overall-comment">
+      <p>バックアッププランの取得は実施されており、Vault Lock (Compliance) による保護も適用されている点はポジティブに評価できる。また、クロスリージョンコピーが設定されており、地理的な冗長性も確保されている。</p>
+      <p>一方で、<strong>リストアテスト計画が未設定</strong>であり、バックアップデータの復旧可能性が定期的に検証されていない状態となっている。加えて、バリデーションウィンドウが設定されていないため、復旧データの整合性確認プロセスが欠落している。</p>
+      <p>早急に対応すべきは、AWS Backup Restore Testing の<strong>テスト計画作成</strong>と、主要リソースタイプをカバーする<strong>定期テストスケジュールの設定</strong>である。これにより、災害時・インシデント時の復旧に対する信頼性を定量的に裏付けることが可能となる。</p>
+    </div>
+
+    <!-- 入力情報 -->
+    <h2 class="section">入力情報</h2>
+    <table class="input-table">
+      <thead>
+        <tr><th style="width:36px">#</th><th style="width:200px">項目</th><th>回答</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>アカウント構成</td><td>単一アカウント、ap-northeast-1</td></tr>
+        <tr><td>2</td><td>主なリソースタイプ</td><td>EC2, RDS (PostgreSQL), S3</td></tr>
+        <tr><td>3</td><td>AWS Backup 使用有無</td><td>使用中（プラン 2 件）</td></tr>
+        <tr><td>4</td><td>リストアテスト計画</td><td>未設定</td></tr>
+        <tr><td>5</td><td>Vault 保護構成</td><td>Vault Lock (Compliance) 適用済み、クロスリージョンコピーあり（大阪）</td></tr>
+      </tbody>
+    </table>
+
+    <!-- 評価結果サマリ表 -->
+    <h2 class="section">評価結果サマリ</h2>
+    <table class="eval-summary">
+      <thead>
+        <tr>
+          <th style="width:36px">#</th>
+          <th style="width:180px">チェック項目</th>
+          <th style="width:80px">判定</th>
+          <th>現状</th>
+          <th>不足ポイント / リスク</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-green">
+          <td>0a</td><td>保護リソースの存在</td>
+          <td><span class="verdict green">GREEN</span></td>
+          <td>EC2, RDS, S3 が保護対象に含まれている</td>
+          <td>—</td>
+        </tr>
+        <tr class="row-green">
+          <td>0b</td><td>バックアップジョブ失敗</td>
+          <td><span class="verdict green">GREEN</span></td>
+          <td>直近 30 日間の失敗ジョブなし</td>
+          <td>—</td>
+        </tr>
+        <tr class="row-red">
+          <td>1</td><td>リストアテスト計画の存在</td>
+          <td><span class="verdict red">RED</span></td>
+          <td>テスト計画が未設定</td>
+          <td>復旧可能性の検証が行われていない</td>
+        </tr>
+        <tr>
+          <td>2</td><td>リソースタイプカバレッジ</td>
+          <td><span class="verdict unknown">対象外</span></td>
+          <td>テスト計画が存在しないため評価対象外（計画なし）</td>
+          <td>影響は Check 1 に集約。計画作成後に再評価</td>
+        </tr>
+        <tr>
+          <td>3</td><td>バリデーションウィンドウ</td>
+          <td><span class="verdict unknown">対象外</span></td>
+          <td>テスト計画が存在しないため評価対象外（計画なし）</td>
+          <td>影響は Check 1 に集約。計画作成後に再評価</td>
+        </tr>
+        <tr class="row-green">
+          <td>4</td><td>分離保護（存在確認）</td>
+          <td><span class="verdict green">GREEN</span></td>
+          <td>Vault Lock / クロスアカウント / クロスリージョンのいずれかを検出（詳細な設計評価は Protect スキルへ）</td>
+          <td>—</td>
+        </tr>
+        <tr class="row-yellow">
+          <td>5</td><td>Audit Manager</td>
+          <td><span class="verdict yellow">YELLOW</span></td>
+          <td>Backup Audit Manager 未設定</td>
+          <td>コンプライアンス監査の自動化が欠落</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 評価項目の詳細 -->
+    <h2 class="section">評価項目の詳細</h2>
+
+    <!-- 7 項目すべてをカード化する（抜粋禁止 — template-spec.md「詳細カードの展開数」）。対象外・不明も 1 枚として出す -->
+
+    <!-- Check 0a -->
+    <div class="item">
+      <div class="item-header green">
+        <div class="num">0a</div>
+        <div class="title">保護リソースの存在</div>
+        <span class="verdict-inline">GREEN</span>
+      </div>
+      <div class="item-body">
+        <h4>現状の整理</h4>
+        <p>AWS Backup のバックアッププラン 2 件により、EC2・RDS (PostgreSQL)・S3 が保護対象として登録されている。リストアテストの対象となるリカバリポイントが存在する。</p>
+        <h4>判定の根拠</h4>
+        <p>保護対象リソースが 1 件以上存在するため、リストアテストを構成する前提条件を満たしている。</p>
+        <h4>不足している要素</h4>
+        <p>なし。</p>
+        <h4>想定されるリスクシナリオ</h4>
+        <div class="scenario mitigated">該当なし（前提条件は充足）</div>
+        <h4>推奨アクション</h4>
+        <ul>
+          <li>保護対象外のリソース（EBS 単体、DynamoDB 等）がないか、ヒアリング内容と AWS Backup の保護リソース一覧を突合して確認</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Check 0b -->
+    <div class="item">
+      <div class="item-header green">
+        <div class="num">0b</div>
+        <div class="title">バックアップジョブ失敗</div>
+        <span class="verdict-inline">GREEN</span>
+      </div>
+      <div class="item-body">
+        <h4>現状の整理</h4>
+        <p>直近 30 日間にバックアップジョブの失敗は報告されていない。</p>
+        <h4>判定の根拠</h4>
+        <p>失敗ジョブ 0 件のため、リカバリポイントの欠落・陳腐化によりテスト結果の信頼性が損なわれる状況にはない。</p>
+        <h4>不足している要素</h4>
+        <p>なし。</p>
+        <h4>想定されるリスクシナリオ</h4>
+        <div class="scenario mitigated">該当なし</div>
+        <h4>推奨アクション</h4>
+        <ul>
+          <li>ジョブ失敗を継続的に検知できるよう、AWS Backup の通知（EventBridge / SNS）が構成されているか確認</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Check 1 -->
+    <div class="item">
+      <div class="item-header red">
+        <div class="num">1</div>
+        <div class="title">リストアテスト計画の存在</div>
+        <span class="verdict-inline">RED</span>
+      </div>
+      <div class="item-body">
+        <h4>現状の整理</h4>
+        <p>AWS Backup Restore Testing Plan が一切設定されていない。バックアップデータの復旧可能性は定期的に検証されておらず、実際に復旧が必要になった際に初めて成否が判明する状態。</p>
+        <h4>判定の根拠</h4>
+        <p>バックアップの目的は「復旧」であり、その復旧が確実に機能することの検証は不可欠である。テスト計画が存在しない環境では、バックアップ取得のみでは災害対策の信頼性を担保できない。</p>
+        <h4>不足している要素</h4>
+        <p>リストアテスト計画（スケジュール・対象セレクション・バリデーションウィンドウ）の全体。</p>
+        <h4>想定されるリスクシナリオ</h4>
+        <div class="scenario">障害発生時にリストアを試行 → RDS パラメータグループの不整合やスナップショットの破損が初めて判明 → RTO 超過・復旧失敗</div>
+        <h4>推奨アクション</h4>
+        <ul>
+          <li>AWS Backup Restore Testing Plan を作成し、週次〜月次の定期テストスケジュールを設定</li>
+          <li>主要リソースタイプ（EC2, RDS, S3）をテスト対象に含める</li>
+          <li>Phase 2（計画生成）でテスト計画のパラメータシートを策定可能</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Check 2（対象外: 計画なし） -->
+    <div class="item">
+      <div class="item-header unknown">
+        <div class="num">2</div>
+        <div class="title">リソースタイプカバレッジ</div>
+        <span class="verdict-inline">対象外</span>
+      </div>
+      <div class="item-body">
+        <h4>現状の整理</h4>
+        <p>リストアテスト計画が存在しないため、テスト対象リソースタイプと保護対象リソースタイプの比較ができない。</p>
+        <h4>判定の根拠</h4>
+        <p>本項目はテスト計画のセレクション内容を評価するものであり、計画が無い場合は独立した判定を行わない。計画が無いことの影響は Check 1 に集約する。</p>
+        <h4>不足している要素</h4>
+        <p>判定保留（Check 1 の解消後に再評価）。</p>
+        <h4>想定されるリスクシナリオ</h4>
+        <div class="scenario">Check 1 に集約</div>
+        <h4>推奨アクション</h4>
+        <ul>
+          <li>テスト計画作成時に、保護対象の全リソースタイプ（EC2, RDS, S3）をセレクションに含める</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Check 3（対象外: 計画なし） -->
+    <div class="item">
+      <div class="item-header unknown">
+        <div class="num">3</div>
+        <div class="title">バリデーションウィンドウ</div>
+        <span class="verdict-inline">対象外</span>
+      </div>
+      <div class="item-body">
+        <h4>現状の整理</h4>
+        <p>リストアテスト計画が存在しないため、バリデーションウィンドウの設定有無を評価できない。</p>
+        <h4>判定の根拠</h4>
+        <p>本項目はテスト計画のセレクション設定を評価するものであり、計画が無い場合は独立した判定を行わない。</p>
+        <h4>不足している要素</h4>
+        <p>判定保留（Check 1 の解消後に再評価）。</p>
+        <h4>想定されるリスクシナリオ</h4>
+        <div class="scenario">Check 1 に集約</div>
+        <h4>推奨アクション</h4>
+        <ul>
+          <li>テスト計画作成時にバリデーションウィンドウを設定し、EventBridge + Lambda によるデータ整合性検証（DATA_INTEGRITY）を段階的に導入</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Check 4 (分離保護: 存在確認) -->
+    <div class="item">
+      <div class="item-header green">
+        <div class="num">4</div>
+        <div class="title">分離保護（存在確認）</div>
+        <span class="verdict-inline">GREEN</span>
+      </div>
+      <div class="item-body">
+        <h4>現状の整理</h4>
+        <p>Vault Lock (Compliance) が適用されており、クロスリージョンコピー（大阪）も構成されている。本スキル（Recover）は分離保護の存在確認のみを行う。</p>
+        <h4>判定の根拠</h4>
+        <p>何らかの分離保護メカニズムが構成されているため、本スキルでは警告を出さない。分離保護設計が十分かどうか（攻撃対策軸・DR軸の観点での評価）の詳細判定は、Protect フェーズの fsi-ransomware-protect スキルの領域であり、本スキルでは行わない。</p>
+        <h4>不足している要素</h4>
+        <p>本スキルの評価範囲では なし。</p>
+        <h4>想定されるリスクシナリオ</h4>
+        <div class="scenario mitigated">分離保護の存在は確認済み（設計の十分性は Protect スキルで評価）</div>
+        <h4>推奨アクション</h4>
+        <ul>
+          <li>詳細な設計評価が必要な場合は fsi-ransomware-protect スキルを利用（アカウント分離・Vault Lock・3-2-1 コピー戦略を詳細に評価）</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Check 5 -->
+    <div class="item">
+      <div class="item-header yellow">
+        <div class="num">5</div>
+        <div class="title">Audit Manager</div>
+        <span class="verdict-inline">YELLOW</span>
+      </div>
+      <div class="item-body">
+        <h4>現状の整理</h4>
+        <p>AWS Backup Audit Manager のフレームワークが設定されていない。バックアップ・リストアの構成状態を継続的に監視・記録する仕組みがない。</p>
+        <h4>判定の根拠</h4>
+        <p>Audit Manager はリストア時間の検証を含むコントロールで構成状態を自動監視できる。未設定の場合、監査対応時に構成の証跡を手作業で収集する必要がある。</p>
+        <h4>不足している要素</h4>
+        <p>Backup Audit Manager フレームワーク（リストアテスト計画の存在・保護リソースのカバレッジ等のコントロール）。</p>
+        <h4>想定されるリスクシナリオ</h4>
+        <div class="scenario">監査対応時に「リストアテストが継続的に構成されていること」を示す証跡が無く、手作業での証明が必要になる</div>
+        <h4>推奨アクション</h4>
+        <ul>
+          <li>Backup Audit Manager フレームワークを作成し、リストアテスト・保護リソースに関するコントロールを有効化</li>
+          <li>レポートプランを設定し、監査証跡を S3 に定期出力</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 次のステップ -->
+    <div class="next-steps">
+      <h3>次のステップ</h3>
+      <ul>
+        <li><strong>Phase 2（計画生成）に進む</strong>: 本評価結果を入力として、リストアテスト計画のパラメータシートを対話的に策定します</li>
+        <li><strong>IaC テンプレート生成</strong>: Phase 2 で確定したパラメータから CloudFormation テンプレートを自動生成し、テスト計画のデプロイを迅速化できます</li>
+        <li><strong>定期的な再評価</strong>: テスト計画の設定後、Phase 3（結果評価）で定期的にテスト実行結果を確認し、継続的な改善サイクルを回します</li>
+      </ul>
+    </div>
+
+  </div><!-- .body -->
+
+</div><!-- .page -->
+
+<footer>
+  本レポートは AWS Backup の設定および実行結果を分析した参考情報です。評価項目・閾値は AWS 公式ドキュメントおよびセキュリティベストプラクティスに基づく運用上の推奨値であり、規制適合性を保証するものではありません。コンプライアンス判断は貴社の規制対応部門にご確認ください。<br>
+  GENERATED BY AWS BACKUP RESTORE TESTING SKILL — PHASE 1 ASSESS · INTERACTIVE MODE
+</footer>
+
+</body>
+</html>
