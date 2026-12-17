@@ -37,7 +37,7 @@
     "typescript": "~5.0.4"
   },
   "dependencies": {
-    "aws-cdk-lib": "^2.223.0",
+    "aws-cdk-lib": "^2.279.0",
     "constructs": "^10.1.99",
     "source-map-support": "^0.5.21"
   }
