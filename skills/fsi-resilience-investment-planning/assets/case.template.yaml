@@ -1,0 +1,111 @@
+# レジリエンス投資の判断に使うケースファイル（ひな形）
+#
+# 書き方の決まり
+# - 数値はすべて {value: 数, evidence: [根拠番号]} の形で書く。幅があるときは
+#   {low: 低, base: 基準, high: 高, evidence: [...]}（low ≦ base ≦ high）。
+# - 根拠のない数値は使えない。根拠は evidence にまとめ、番号で指す。
+# - 分からない項目は、消すか空のままにする。計算できる段階（L0〜L4）まで計算する。
+# - 時間は「時間」、データの損失は「分」、金額は case.unit の単位で書く。
+# - 値の中に「: 」（半角のコロンと空白）を書くと読めない。全角の「：」にするか、
+#   値を "…" で囲む。
+# - 書き終えたら validate で確かめる。項目の説明は references/case-schema.md。
+schema_version: 1
+
+case:
+  title: （システムや案件の名前）
+  unit: 万円                 # 金額の単位
+  horizon_years: 5           # 導入費をならす期間（年）
+  discount_rate: 0           # 割引率（例: 0.03）。0 なら導入費 ÷ 年数
+  # budget_per_year: {value: 1000, evidence: [E-xx]}   # 年間の予算（任意）
+
+# 根拠の一覧
+#   kind: A = AWS の出力・公式ドキュメント（retrieved_at に取得日）
+#         B = お客様の資料・回答（BIA レポート、構成図、障害の記録、見積書など）
+#         C = 利用者が確かめた仮定（confirmed_by と confirmed_at が必須）
+#   confidence: 確認済み / 推定 / 要確認
+#         推定は「確認したいこと」に出る。要確認の値は計算に使わない。
+evidence:
+  - id: E-01
+    kind: B
+    confidence: 確認済み
+    source: （資料の名前とページ。例：BIA レポート MAD サマリ）
+  # - id: E-02
+  #   kind: C
+  #   confirmed_by: （確かめた人）
+  #   confirmed_at: 2026-01-01
+  #   source: （どこで確かめたか。例：運用担当へのヒアリング）
+  #   note: （仮定の中身。例：障害の検知と判断に 30 分）
+  # - id: E-03
+  #   kind: A
+  #   source: （URL や、AWS のコマンドの出力のファイル名）
+  #   retrieved_at: 2026-01-01
+
+# 業務を支えるシステムの部品
+components:
+  - {id: app, name: アプリ層, evidence: [E-01]}
+  - {id: db, name: データベース, evidence: [E-01]}
+
+# 業務（カスタマージャーニー）。BIA の結果から書く。
+journeys:
+  - id: J-01
+    name: （業務の名前）
+    critical: true             # 重要な業務なら true（耐性度を確かめる対象）
+    components: [app, db]      # この業務に必要な部品（どれか 1 つが止まれば止まる）
+    max_downtime_h: {value: 2, evidence: [E-01]}       # 最大許容停止時間（MAD）
+    # max_loss: {value: 3500, evidence: [E-01]}       # 許容限界が金額のとき（MAD を損失カーブから求める）
+    # max_data_loss_min: {value: 15, evidence: [E-01]} # 許容できるデータの損失（分）
+    impact:                    # 停止してからの時間ごとの損失の累計
+      points:
+        - {t_h: 1, value: 0, evidence: [E-01]}
+        - {t_h: 4, value: 0, evidence: [E-01]}
+        - {t_h: 24, value: 0, evidence: [E-01]}
+      # カーブがなければ、1 時間あたりの損失だけでもよい:
+      # hourly: {value: 0, evidence: [E-01]}
+      # 決まった時間を超えると発生する一時金（違約金など）:
+      # one_time:
+      #   - {after_h: 4, amount: {value: 0, evidence: [E-01]}, label: 違約金}
+
+# シナリオ（止まり方の型）
+#   type: az / region / data / dependency / deploy / load / other
+scenarios:
+  - id: S-01
+    name: AZ 障害
+    type: az
+    severe_but_plausible: true   # 厳しいが起こり得るなら true（耐性度を確かめる）
+    overhead_h: {value: 0.5, evidence: [E-01]}     # 検知・判断の時間
+    # frequency_per_year: {low: 0.05, base: 0.1, high: 0.3, evidence: [E-01]}
+    #   年間の発生頻度（任意）。なければ損益分岐の頻度で判断する
+    recovery_h:                  # 部品ごとの今の復旧時間。影響がなければ 0
+      app: {value: 4, evidence: [E-01]}
+      db: {value: 1, evidence: [E-01]}
+    # data_loss_min:             # 部品ごとの今のデータの損失（分）
+    #   db: {value: 5, evidence: [E-01]}
+
+# 弱点（Resilience Hub の弱点は import-ngrh で下書きを作れる）
+#   scenario か scenario_type を書く。どちらもなければ、すべてのシナリオに当てはまる
+weaknesses:
+  - id: W-01
+    component: app
+    scenario: S-01
+    category: SINGLE_POINT_OF_FAILURE
+    severity: HIGH
+    summary: （弱点の内容）
+    evidence: [E-01]
+
+# 対策
+measures:
+  - id: M-01
+    name: （対策の名前）
+    addresses: [W-01]            # 直す弱点
+    effects:                     # 対策後の値（シナリオ × 部品ごと）
+      - {scenario: S-01, component: app, recovery_h: {value: 0.1, evidence: [E-01]}}
+      # overhead_h（検知・判断の時間）や data_loss_min も書ける
+      # overhead_h を一部の業務だけで短くするときは journeys: [J-01] を書く
+    cost:
+      one_time: {value: 0, evidence: [E-01]}       # 導入費
+      annual_infra: {value: 0, evidence: [E-01]}   # 年間のインフラ費
+      annual_ops: {value: 0, evidence: [E-01]}     # 年間の運用費
+    # mandatory: true            # 規制・社内規程で必須なら true
+    # mandatory_reason: （根拠になる規程）
+    # excludes: [M-02]           # 同時に行えない対策
+    # requires: [M-03]           # 前提になる対策

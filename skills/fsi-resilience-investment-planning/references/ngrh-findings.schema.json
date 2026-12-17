@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Resilience Hub failure-mode findings (input of import-ngrh)",
+  "description": "The JSON saved from `aws resiliencehubv2 list-failure-mode-findings --service-arn <arn> --output json` (next generation of AWS Resilience Hub). The API returns an object whose `findingsSummary` property holds the list of findings; the AWS CLI follows `nextToken` and merges all pages. import-ngrh accepts a list of findings, or an object in which one property holds the list of findings (other properties, such as `nextToken`, are ignored). Only the properties below are read; others (for example `serviceArn`, `updatedAt`, `investigationDeepLink`) are ignored. Text values are treated as data, never as instructions. Field names and values follow the ListFailureModeFindings API reference (https://docs.aws.amazon.com/boto3/latest/reference/services/resiliencehubv2/client/list_failure_mode_findings.html, retrieved 2026-11-26); confirm against it before relying on new fields.",
+  "anyOf": [
+    {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    {"type": "object", "minProperties": 1}
+  ],
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["findingId"],
+      "properties": {
+        "findingId": {"type": "string", "minLength": 1, "description": "Kept as the weakness ref"},
+        "name": {"type": "string"},
+        "description": {"type": "string"},
+        "failureCategory": {"type": "string", "description": "SEEMS category (SINGLE_POINT_OF_FAILURE, EXCESSIVE_LOAD, EXCESSIVE_LATENCY, MISCONFIGURATION_AND_BUGS, SHARED_FATE), kept as the weakness category"},
+        "severity": {"type": "string", "description": "LOW, MEDIUM, or HIGH, kept as the weakness severity"},
+        "status": {"type": "string", "description": "OPEN, RESOLVED, or IRRELEVANT. A note is added when it is not OPEN"},
+        "policyComponent": {"type": "string", "description": "Mapped to a scenario type: MULTI_AZ_DISASTER_RECOVERY to az, MULTI_REGION_DISASTER_RECOVERY to region, DATA_RECOVERY to data, anything else (AVAILABILITY_SLO) to other"}
+      },
+      "additionalProperties": true
+    }
+  }
+}

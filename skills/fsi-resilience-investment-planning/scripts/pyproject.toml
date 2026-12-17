@@ -1,0 +1,22 @@
+[project]
+name = "fsi-resilience-investment-planning"
+version = "1.2.0"
+description = "Resilience investment planning for FSI Reference Architecture Japan"
+requires-python = ">=3.11"
+dependencies = [
+    "strictyaml>=1.7.3",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0",
+    "ruff>=0.17,<0.18",
+]
+
+[tool.uv]
+package = false
+exclude-newer = "1 week"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

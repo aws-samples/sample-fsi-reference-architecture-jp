@@ -1,0 +1,39 @@
+# このスキルの Python スクリプトを調べるための Ruff の設定。
+# fsi-ra-skill-implementation-review と同じ規則を使う。
+#
+#   PEP8      : pycodestyle（E・W）、pep8-naming（N）
+#   静的チェック: Pyflakes（F）
+#   脆弱性検査 : flake8-bandit（S）
+#
+# 行の長さは PEP8 に合わせて 79 文字。変えるときは、この値だけを変える。
+line-length = 79
+
+[lint]
+# PEP8 の空白・字下げ・空行の規則は、Ruff 0.17 では試験的な扱い（preview）。
+# preview を有効にしたうえで、ここで名前を挙げた規則だけを使う。
+preview = true
+explicit-preview-rules = true
+select = [
+    "E", "W", "F", "N", "S",
+    # 字下げ
+    "E111", "E112", "E113", "E114", "E115", "E116", "E117",
+    # 空白
+    "E201", "E202", "E203", "E204", "E211",
+    "E221", "E222", "E223", "E224", "E225", "E226", "E227", "E228",
+    "E231", "E241", "E242", "E251", "E252",
+    "E261", "E262", "E265", "E266",
+    "E271", "E272", "E273", "E274", "E275",
+    # 空行
+    "E301", "E302", "E303", "E304", "E305", "E306",
+    # その他
+    "E502", "W391",
+]
+
+[lint.per-file-ignores]
+# pytest のテストでは assert を使うのが正しい書き方なので、S101 を外す。
+"**/tests/**" = ["S101"]
+"**/test_*.py" = ["S101"]
+
+# コメントと docstring を 72 文字までにする（PEP8 の推奨）ときは、次を有効にする。
+# [lint.pycodestyle]
+# max-doc-length = 72

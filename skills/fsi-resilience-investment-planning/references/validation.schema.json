@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Case file check (validate --format json)",
+  "description": "Output of `resilience_plan.py validate --format json`, and of `report --format json` when the case file has errors. tier and tiers are null while there are errors.",
+  "type": "object",
+  "required": ["report_schema_version", "tool", "generated_at", "case_file", "sha256", "lang", "valid", "tier", "tiers", "errors", "warnings", "questions", "missing"],
+  "properties": {
+    "report_schema_version": {"const": 1, "description": "Version of this output format"},
+    "tool": {
+      "type": "object",
+      "required": ["name", "version"],
+      "properties": {
+        "name": {"const": "fsi-resilience-investment-planning"},
+        "version": {"type": "string"}
+      }
+    },
+    "generated_at": {"type": "string"},
+    "case_file": {"type": "string"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "lang": {"enum": ["ja", "en"]},
+    "valid": {"type": "boolean", "description": "true when the case file has no errors"},
+    "tier": {"type": ["integer", "null"], "minimum": -1, "maximum": 4},
+    "tiers": {
+      "type": ["object", "null"],
+      "additionalProperties": {"type": "boolean"}
+    },
+    "errors": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+    "warnings": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+    "questions": {"type": "array", "items": {"$ref": "#/$defs/issue"}},
+    "missing": {"type": "array", "items": {"$ref": "#/$defs/issue"}}
+  },
+  "$defs": {
+    "issue": {
+      "type": "object",
+      "required": ["level", "key", "params", "message"],
+      "properties": {
+        "level": {"enum": ["error", "warning", "question"]},
+        "key": {"type": "string"},
+        "params": {"type": "object", "additionalProperties": {"type": "string"}},
+        "message": {"type": "string"}
+      }
+    }
+  }
+}

@@ -1,0 +1,72 @@
+# Short names for icons. Each value is an official icon name, optionally prefixed
+# with its kind (service: / resource: / group: / category:).
+# Values point at NAMES, not file paths, so a category folder rename in a new
+# Asset Package does not break them. Run `icons.py check` after updating the pinned release.
+#
+# Any official name works without an alias, e.g. icon("Amazon Aurora").
+# Add or override aliases in ~/.config/fsi-ra/aws-architecture-svg/icon-aliases.toml
+# (same [aliases] table; user entries win).
+
+[aliases]
+# groups
+g_awscloud = "group:AWS Cloud"
+g_region = "group:Region"
+g_vpc = "group:Virtual private cloud VPC"
+g_private = "group:Private subnet"
+g_public = "group:Public subnet"
+g_datacenter = "group:Corporate data center"
+g_account = "group:AWS Account"
+g_asg = "group:Auto Scaling group"
+g_server = "group:Server contents"
+g_ec2contents = "group:EC2 instance contents"
+g_spotfleet = "group:Spot Fleet"
+
+# services
+ec2 = "service:Amazon EC2"
+ebs = "service:Amazon Elastic Block Store"
+s3 = "service:Amazon Simple Storage Service"
+mgn = "service:AWS Application Migration Service"
+ssm = "service:AWS Systems Manager"
+licensemanager = "service:AWS License Manager"
+dx = "service:AWS Direct Connect"
+tgw = "service:AWS Transit Gateway"
+lambda = "service:AWS Lambda"
+apigw = "service:Amazon API Gateway"
+dynamodb = "service:Amazon DynamoDB"
+aurora = "service:Amazon Aurora"
+rds = "service:Amazon RDS"
+ecs = "service:Amazon Elastic Container Service"
+eks = "service:Amazon Elastic Kubernetes Service"
+cloudfront = "service:Amazon CloudFront"
+route53 = "service:Amazon Route 53"
+elb = "service:Elastic Load Balancing"
+kms = "service:AWS Key Management Service"
+iam = "service:AWS Identity and Access Management"
+cloudwatch = "service:Amazon CloudWatch"
+cloudtrail = "service:AWS CloudTrail"
+bedrock = "service:Amazon Bedrock"
+sqs = "service:Amazon Simple Queue Service"
+sns = "service:Amazon Simple Notification Service"
+eventbridge = "service:Amazon EventBridge"
+stepfunctions = "service:AWS Step Functions"
+
+# resources
+r_instance = "resource:Amazon EC2 Instance"
+r_instances = "resource:Amazon EC2 Instances"
+r_ami = "resource:Amazon EC2 AMI"
+r_volume = "resource:Amazon Elastic Block Store Volume"
+r_snapshot = "resource:Amazon Elastic Block Store Snapshot"
+r_automation = "resource:AWS Systems Manager Automation"
+r_servers = "resource:Servers"
+r_internet = "resource:Internet"
+r_users = "resource:Users"
+r_client = "resource:Client"
+r_endpoint = "resource:Amazon VPC Endpoints"
+r_natgw = "resource:Amazon VPC NAT Gateway"
+r_igw = "resource:Amazon VPC Internet Gateway"
+r_vgw = "resource:Amazon VPC VPN Gateway"
+r_resolver = "resource:Amazon Route 53 Resolver"
+r_tgwatt = "resource:AWS Transit Gateway Attachment"
+r_bucket = "resource:Amazon Simple Storage Service Bucket With Objects"
+r_alb = "resource:Elastic Load Balancing Application Load Balancer"
+r_nlb = "resource:Elastic Load Balancing Network Load Balancer"

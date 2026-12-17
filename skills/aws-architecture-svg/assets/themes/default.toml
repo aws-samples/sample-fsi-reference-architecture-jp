@@ -1,0 +1,113 @@
+# Default theme. Copy to ~/.config/fsi-ra/aws-architecture-svg/themes/<name>.toml
+# and load it with diagram.use_theme("<name>") (or pass a file path).
+# Keys you leave out keep the values below.
+
+[font]
+# First installed font wins: macOS, Windows, Linux, then generic.
+family = "Hiragino Sans, Hiragino Kaku Gothic ProN, Yu Gothic, Meiryo, Noto Sans CJK JP, Noto Sans JP, Arial, sans-serif"
+title = 11.5
+name = 9.2
+role = 8.6
+group = 9.2
+
+# Colors used by the drawing functions (diagram.C[...]).
+# Category colors follow the AWS Architecture Icons.
+[colors]
+ink = "#232F3E"        # text, AWS Cloud frame
+line = "#5B6470"       # helper lines, work done by people
+focus = "#0972D3"      # emphasis frame of focus()
+compute = "#ED7100"
+storage = "#7AA116"
+database = "#C925D1"
+network = "#8C4FFF"
+migration = "#01A88D"
+mgmt = "#E7157B"
+security = "#DD344C"
+analytics = "#8C4FFF"
+integration = "#E7157B"
+ai = "#01A88D"
+region = "#00A4A6"
+vpc = "#8C4FFF"
+subnet = "#00A4A6"
+public = "#7AA116"
+panel = "#FBFCFD"      # legend / note background
+panel_line = "#D7DBE0"
+
+[line]
+dash = "4 3"           # dashed = only some servers / only under a condition
+width = 1.4
+
+# Spacing. fit_group() wraps children with `padding`; layout.lint() reports any empty band
+# wider than `max_padding` inside a frame or around the drawing (excess-padding / -margin).
+[layout]
+padding = 20
+max_padding = 40
+# Largest clear space between neighbouring resources in one row/column (icon + label boxes).
+# Keep it in proportion to max_padding (about 2x): wide gaps inside tight frames look unbalanced.
+max_gap = 80
+
+# Group frames: diagram.group(kind, ...). icon = alias or official name ("" = no icon).
+# Styles follow the AWS Architecture Icons group guidelines.
+[groups.cloud]
+icon = "g_awscloud"
+stroke = "#232F3E"
+fill = "#FFFFFF"
+[groups.account]
+icon = "g_account"
+stroke = "#E7157B"
+fill = "none"
+[groups.region]
+icon = "g_region"
+stroke = "#00A4A6"
+fill = "none"
+dash = "5 3"
+[groups.az]
+icon = ""
+stroke = "#007CBC"
+fill = "none"
+dash = "6 4"
+[groups.vpc]
+icon = "g_vpc"
+stroke = "#8C4FFF"
+fill = "none"
+[groups.private]
+icon = "g_private"
+stroke = "#00A4A6"
+fill = "#F2FAFA"
+[groups.public]
+icon = "g_public"
+stroke = "#7AA116"
+fill = "#F4F9EC"
+[groups.security_group]
+icon = ""
+stroke = "#DD344C"
+fill = "none"
+[groups.asg]
+icon = "g_asg"
+stroke = "#ED7100"
+fill = "none"
+dash = "6 4"
+[groups.datacenter]
+icon = "g_datacenter"
+stroke = "#5B6470"
+fill = "#FFFFFF"
+[groups.server]
+icon = "g_server"
+stroke = "#7D8998"
+fill = "#FFFFFF"
+[groups.generic]
+icon = ""
+stroke = "#7D8998"
+fill = "none"
+dash = "6 4"
+# Swim lane: a shaded band without a border that groups one phase of a flow ("request", "callback").
+[groups.lane]
+icon = ""
+stroke = "#5B6470"
+fill = "#EEF0F3"
+border = false
+# Workflow: a Step Functions state machine whose states are drawn with state().
+[groups.workflow]
+icon = "service:AWS Step Functions"
+stroke = "#E7157B"
+fill = "none"

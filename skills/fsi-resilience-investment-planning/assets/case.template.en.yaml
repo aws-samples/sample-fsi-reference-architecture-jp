@@ -1,0 +1,115 @@
+# Case file for resilience investment decisions (template)
+#
+# Rules
+# - Write every number as {value: number, evidence: [evidence IDs]}. For a
+#   range, use {low: ..., base: ..., high: ..., evidence: [...]}
+#   (low <= base <= high).
+# - Numbers without evidence cannot be used. List the evidence under
+#   evidence and refer to it by ID.
+# - Delete or leave out what you do not know. The calculation goes as far as
+#   the inputs allow (tiers L0 to L4).
+# - Times are in hours, data loss in minutes, money in case.unit.
+# - Check the file with validate. Each field: references/case-schema.md.
+schema_version: 1
+
+case:
+  title: (name of the system or project)
+  unit: JPY 10k              # currency unit
+  horizon_years: 5           # years over which one-time costs are spread
+  discount_rate: 0           # discount rate (for example 0.03); 0 = cost / years
+  # budget_per_year: {value: 1000, evidence: [E-xx]}   # annual budget (optional)
+
+# Evidence
+#   kind: A = AWS output or official documentation (date in retrieved_at)
+#         B = customer documents or answers (BIA report, diagrams, incident
+#             records, quotes)
+#         C = assumption confirmed by the user (confirmed_by and
+#             confirmed_at are required)
+#   confidence: confirmed / estimated / unconfirmed
+#         Estimated values are listed as questions. Unconfirmed values are
+#         not used.
+evidence:
+  - id: E-01
+    kind: B
+    confidence: confirmed
+    source: (document name and page, for example BIA report MAD summary)
+  # - id: E-02
+  #   kind: C
+  #   confirmed_by: (person who confirmed it)
+  #   confirmed_at: 2026-01-01
+  #   source: (where it was confirmed, for example interview with operations)
+  #   note: (the assumption, for example 30 min to detect and decide)
+  # - id: E-03
+  #   kind: A
+  #   source: (URL, or the file name of an AWS command output)
+  #   retrieved_at: 2026-01-01
+
+# Components of the system that support the journeys
+components:
+  - {id: app, name: Application tier, evidence: [E-01]}
+  - {id: db, name: Database, evidence: [E-01]}
+
+# Journeys (customer journeys), from the BIA results
+journeys:
+  - id: J-01
+    name: (journey name)
+    critical: true             # true for a critical journey (tolerance is checked)
+    components: [app, db]      # components the journey needs (any one stops it)
+    max_downtime_h: {value: 2, evidence: [E-01]}       # maximum acceptable downtime (MAD)
+    # max_loss: {value: 3500, evidence: [E-01]}       # tolerance as an amount (MAD from the loss curve)
+    # max_data_loss_min: {value: 15, evidence: [E-01]} # acceptable data loss (minutes)
+    impact:                    # cumulative loss by hours since the outage began
+      points:
+        - {t_h: 1, value: 0, evidence: [E-01]}
+        - {t_h: 4, value: 0, evidence: [E-01]}
+        - {t_h: 24, value: 0, evidence: [E-01]}
+      # Without a curve, a loss per hour is enough:
+      # hourly: {value: 0, evidence: [E-01]}
+      # One-time amounts after a given time (such as penalties):
+      # one_time:
+      #   - {after_h: 4, amount: {value: 0, evidence: [E-01]}, label: penalty}
+
+# Scenarios (ways the system can fail)
+#   type: az / region / data / dependency / deploy / load / other
+scenarios:
+  - id: S-01
+    name: AZ failure
+    type: az
+    severe_but_plausible: true   # true if severe but plausible (tolerance is checked)
+    overhead_h: {value: 0.5, evidence: [E-01]}     # detection and decision time
+    # frequency_per_year: {low: 0.05, base: 0.1, high: 0.3, evidence: [E-01]}
+    #   annual frequency (optional). Without it, decide by break-even frequency
+    recovery_h:                  # current recovery time per component; 0 if unaffected
+      app: {value: 4, evidence: [E-01]}
+      db: {value: 1, evidence: [E-01]}
+    # data_loss_min:             # current data loss per component (minutes)
+    #   db: {value: 5, evidence: [E-01]}
+
+# Weaknesses (draft them from Resilience Hub findings with import-ngrh)
+#   Give scenario or scenario_type. With neither, it applies to every scenario
+weaknesses:
+  - id: W-01
+    component: app
+    scenario: S-01
+    category: SINGLE_POINT_OF_FAILURE
+    severity: HIGH
+    summary: (what the weakness is)
+    evidence: [E-01]
+
+# Measures
+measures:
+  - id: M-01
+    name: (measure name)
+    addresses: [W-01]            # weaknesses it fixes
+    effects:                     # values after the measure (per scenario and component)
+      - {scenario: S-01, component: app, recovery_h: {value: 0.1, evidence: [E-01]}}
+      # overhead_h (detection and decision time) and data_loss_min also work
+      # to shorten overhead_h for some journeys only, add journeys: [J-01]
+    cost:
+      one_time: {value: 0, evidence: [E-01]}       # one-time cost
+      annual_infra: {value: 0, evidence: [E-01]}   # annual infrastructure cost
+      annual_ops: {value: 0, evidence: [E-01]}     # annual operations cost
+    # mandatory: true            # true if required by regulation or policy
+    # mandatory_reason: (the regulation or policy)
+    # excludes: [M-02]           # measures that cannot be combined with it
+    # requires: [M-03]           # measures it depends on

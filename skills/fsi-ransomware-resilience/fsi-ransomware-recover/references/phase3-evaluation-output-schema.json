@@ -1,0 +1,121 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Restore Testing Evaluation Output",
+  "type": "object",
+  "required": ["evaluation_date", "region", "evaluation_period_days", "summary", "findings"],
+  "properties": {
+    "evaluation_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "region": {
+      "type": "string"
+    },
+    "account_id": {
+      "type": "string"
+    },
+    "evaluation_period_days": {
+      "type": "integer"
+    },
+    "plan_source": {
+      "type": ["string", "null"],
+      "description": "Path to Phase 2 plan JSON if provided, null otherwise"
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "total_jobs": { "type": "integer" },
+        "completed": { "type": "integer" },
+        "failed": { "type": "integer" },
+        "aborted": { "type": "integer" },
+        "running": { "type": "integer" },
+        "success_rate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "validation_tested": { "type": "integer" },
+        "validation_passed": { "type": "integer" },
+        "validation_in_progress": { "type": "integer", "description": "Completed jobs whose validation is still VALIDATING (no result yet). Not included in validation_tested or the pass-rate denominator" },
+        "validation_pass_rate": { "type": ["number", "null"] },
+        "avg_restore_time_minutes": { "type": ["number", "null"] },
+        "cleanup_failures": { "type": "integer" }
+      }
+    },
+    "by_plan": {
+      "type": "array",
+      "description": "Per-testing-plan breakdown",
+      "items": {
+        "type": "object",
+        "properties": {
+          "plan_name": { "type": "string" },
+          "plan_arn": { "type": "string" },
+          "total_jobs": { "type": "integer" },
+          "success_rate": { "type": "number" },
+          "validation_pass_rate": { "type": ["number", "null"] },
+          "last_execution_date": { "type": ["string", "null"] },
+          "expected_frequency": { "type": ["string", "null"], "description": "From plan schedule" },
+          "actual_frequency_days": { "type": ["number", "null"], "description": "Avg days between executions" }
+        }
+      }
+    },
+    "by_resource_type": {
+      "type": "array",
+      "description": "Per-resource-type breakdown",
+      "items": {
+        "type": "object",
+        "properties": {
+          "resource_type": { "type": "string" },
+          "total_jobs": { "type": "integer" },
+          "success_rate": { "type": "number" },
+          "avg_restore_time_minutes": { "type": ["number", "null"] },
+          "max_restore_time_minutes": { "type": ["number", "null"] },
+          "p50_minutes": { "type": ["number", "null"] },
+          "p90_minutes": { "type": ["number", "null"] }
+        }
+      }
+    },
+    "plan_vs_actual": {
+      "type": ["array", "null"],
+      "description": "Plan vs actual GAP analysis (null if no Phase 2 JSON provided)",
+      "items": {
+        "type": "object",
+        "properties": {
+          "check": { "type": "string" },
+          "planned": { "type": "string" },
+          "actual": { "type": "string" },
+          "status": { "type": "string", "enum": ["MATCH", "DEVIATION", "NOT_EVALUATED"] }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "category", "title", "detail", "recommendation"],
+        "properties": {
+          "severity": { "type": "string", "enum": ["RED", "ORANGE", "YELLOW", "GREEN"] },
+          "category": {
+            "type": "string",
+            "enum": [
+              "RESTORE_NEVER_EXECUTED",
+              "HIGH_FAILURE_RATE",
+              "RESTORE_TEST_FAILURES",
+              "RESTORE_TEST_ABORTED",
+              "VALIDATION_FAILING",
+              "VALIDATION_TIMED_OUT",
+              "SCHEDULE_DEVIATION",
+              "CLEANUP_FAILURE",
+              "RTO_EXCEEDED",
+              "NO_VALIDATION_CONFIGURED",
+              "PARTIAL_RESOURCE_COVERAGE",
+              "AGING_RECOVERY_POINTS",
+              "ADEQUATE_TESTING",
+              "PARTIAL_ASSESSMENT",
+              "INCONCLUSIVE"
+            ]
+          },
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "recommendation": { "type": "string" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+[project]
+name = "aws-architecture-svg-scripts"
+version = "1.1.0"
+description = "Scripts for the aws-architecture-svg skill (standard library only)"
+# Lowest CPython still receiving security fixes. Review every October:
+# https://devguide.python.org/versions/
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+# PNG preview with two independent SVG engines, compared by render.py.
+# cairosvg needs the native Cairo library; pyvips-binary bundles libvips and librsvg.
+# Pillow is a dependency of cairosvg; the floor keeps known-vulnerable releases out
+# (versions below 13.0.0 have published advisories, checked against OSV).
+png = ["cairosvg==2.9.1", "pillow>=13.0.0", "pyvips==3.2.0", "pyvips-binary==8.18.7"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Pin the rule set so results do not depend on the installed Ruff version.
+select = ["E", "W", "F", "S"]

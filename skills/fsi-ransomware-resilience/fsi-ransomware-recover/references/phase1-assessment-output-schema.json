@@ -1,0 +1,149 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "AWS Backup Restore Testing Assessment Output",
+  "type": "object",
+  "required": ["assessment_date", "region", "findings"],
+  "properties": {
+    "assessment_date": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp of the assessment"
+    },
+    "region": {
+      "type": "string",
+      "description": "AWS region assessed"
+    },
+    "backup_plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "plan_id": { "type": "string" },
+          "plan_name": { "type": "string" },
+          "arn": { "type": "string" },
+          "creation_date": { "type": ["string", "null"] },
+          "rules": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rule_name": { "type": "string" },
+                "schedule": { "type": "string" },
+                "lifecycle_delete_after_days": { "type": ["integer", "null"] },
+                "target_vault": { "type": "string" },
+                "copy_actions": { "type": "array" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "vaults": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "vault_name": { "type": "string" },
+          "arn": { "type": "string" },
+          "lock_type": { "type": ["string", "null"] },
+          "is_lag_vault": { "type": "boolean" }
+        }
+      }
+    },
+    "protected_resources_count": {
+      "type": "integer",
+      "description": "Total number of protected resources"
+    },
+    "protected_resource_types": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Unique resource types that are protected"
+    },
+    "restore_testing_plans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["plan_name", "arn", "schedule", "schedule_timezone", "start_window_hours", "selections"],
+        "properties": {
+          "plan_name": { "type": "string" },
+          "arn": { "type": "string" },
+          "schedule": { "type": "string" },
+          "schedule_timezone": {
+            "type": "string",
+            "description": "Effective IANA timezone for the restore testing schedule. UTC when ScheduleExpressionTimezone is omitted by AWS."
+          },
+          "start_window_hours": { "type": ["integer", "null"] },
+          "selections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "selection_name": { "type": "string" },
+                "protected_resource_type": { "type": "string" },
+                "validation_window_hours": { "type": ["integer", "null"] }
+              }
+            }
+          }
+        }
+      }
+    },
+    "environment_readiness": {
+      "type": "object",
+      "description": "Environment readiness information for Phase 2 (Plan) input",
+      "properties": {
+        "default_vpc_exists": {
+          "type": ["boolean", "null"],
+          "description": "Whether a default VPC exists in the region; null if it could not be checked (see PARTIAL_ASSESSMENT)"
+        },
+        "restore_iam_role_arn": {
+          "type": ["string", "null"],
+          "description": "ARN of IAM role with AWSBackupServiceRolePolicyForRestores, null if not found or not checked (see PARTIAL_ASSESSMENT)"
+        },
+        "available_subnets": {
+          "type": "array",
+          "description": "Available subnets for restore (populated only when default VPC is absent)",
+          "items": {
+            "type": "object",
+            "properties": {
+              "subnet_id": { "type": "string" },
+              "availability_zone": { "type": "string" },
+              "vpc_id": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "category", "title", "detail", "recommendation"],
+        "properties": {
+          "severity": {
+            "type": "string",
+            "enum": ["RED", "ORANGE", "YELLOW", "GREEN"]
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "NO_PROTECTED_RESOURCES",
+              "BACKUP_JOBS_FAILING",
+              "RESTORE_TESTING_MISSING",
+              "INCOMPLETE_COVERAGE",
+              "RESTORE_TESTING_NOT_SUPPORTED",
+              "NO_VALIDATION_WINDOW",
+              "ISOLATION_NOT_CONFIGURED",
+              "NO_AUDIT_FRAMEWORK",
+              "PARTIAL_ASSESSMENT",
+              "INCONCLUSIVE",
+              "ADEQUATE"
+            ]
+          },
+          "title": { "type": "string" },
+          "detail": { "type": "string" },
+          "recommendation": { "type": "string" }
+        }
+      }
+    }
+  }
+}

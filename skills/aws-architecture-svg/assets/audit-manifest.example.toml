@@ -1,0 +1,35 @@
+# Copy beside the diagram under review; keep source-specific expectations out of the skill.
+[diagram]
+name = "Two-Region example"
+source = "https://example.com/reference-architecture"
+retrieved = "YYYY-MM-DD"
+
+# Exact cardinality. Supported prefixes: role, text, flow, relation, key and name.
+[counts]
+"role.group" = 6
+"role.icon" = 4
+"text.Amazon Route 53" = 1
+"flow.application-request" = 2
+"relation.cross-region-replication" = 1
+"key.primary-database" = 1
+
+# Each entry matches data attributes on one arrow. count defaults to 1.
+[[required_relations]]
+source = "route53"
+target = "primary-alb"
+flow = "application-request"
+relation = "routing"
+count = 1
+
+[[required_relations]]
+source = "primary-database"
+target = "secondary-database"
+flow = "database-change"
+relation = "cross-region-replication"
+count = 1
+
+# count defaults to 0 for forbidden relations.
+[[forbidden_relations]]
+source = "secondary-database"
+target = "primary-database"
+relation = "cross-region-replication"

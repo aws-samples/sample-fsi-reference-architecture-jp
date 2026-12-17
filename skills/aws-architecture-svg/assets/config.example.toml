@@ -1,0 +1,11 @@
+# Optional. Copy to $XDG_CONFIG_HOME/fsi-ra/aws-architecture-svg/config.toml
+# (default ~/.config/fsi-ra/aws-architecture-svg/config.toml) and keep only what you change.
+
+# The Asset Package normally lives in the cache, put there by `icons.py fetch`
+# ($XDG_CACHE_HOME/fsi-ra/aws-architecture-svg/asset-package/<version>/).
+# Set this only to use an extracted package somewhere else; AWS_ICON_PACKAGE overrides it.
+# asset_package = "/path/to/extracted/Asset-Package"
+
+# Theme loaded on import: a name under ./themes/ (this folder) or under the
+# skill's assets/themes/, or a path to a .toml file.
+theme = "default"

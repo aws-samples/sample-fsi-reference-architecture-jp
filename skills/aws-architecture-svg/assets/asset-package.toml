@@ -1,0 +1,9 @@
+# AWS Architecture Icons release that `icons.py fetch` downloads into the cache.
+# Pinned so that a wiped cache brings back the same icons (same figures) and so the
+# download can be verified. Releases come at the end of January, April and July
+# (https://aws.amazon.com/architecture/icons/). To move to a new release, update all
+# three values, run `icons.py fetch` and `icons.py check`, and regenerate the examples.
+
+version = "07312026"
+url = "https://d1.awsstatic.com/onedam/marketing-channels/website/public/shared/architecture-icon-release/Icon-package_07312026.5846e92413caa21490223536cc97f1269e44fa92.zip"
+sha256 = "d2d166c453526471749d520e0db022c459abef759d2946cf2dd1d1c992dc6526"

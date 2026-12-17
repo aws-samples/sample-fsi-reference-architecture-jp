@@ -1,0 +1,142 @@
+# 架空の決済サービスの例（数字はすべて架空）。
+# 設計の計算例と同じ結果になる:
+#   年間の予想損失 5,562.5 → 630（万円/年）、正味の効果 4,012.5（標準）
+#   必須の対策は M-01、正味の効果がいちばん大きい組み合わせは M-01 + M-02
+schema_version: 1
+
+case:
+  title: 架空の決済サービス
+  unit: 万円
+  horizon_years: 5
+  discount_rate: 0
+
+evidence:
+  - id: E-01
+    kind: B
+    confidence: 確認済み
+    source: BIA レポート（架空）MAD サマリ「送金受付」
+  - id: E-02
+    kind: B
+    confidence: 確認済み
+    source: BIA レポート（架空）影響進行表「送金受付」
+  - id: E-03
+    kind: B
+    confidence: 推定
+    source: 構成図（架空）2 ページ
+    note: アプリが 1 つの AZ にだけ描かれている。AZ が止まると作り直しに 4 時間
+  - id: E-04
+    kind: C
+    confirmed_by: 運用担当（架空）
+    confirmed_at: 2026-11-20
+    source: ヒアリング（架空）
+    note: 障害の検知と切り替えの判断に 15 分
+  - id: E-05
+    kind: B
+    confidence: 確認済み
+    source: 障害対応の記録（架空）
+    note: DB の作り直しと切り替えに 1.5 時間。アプリは止まらない。データは最大 5 分ぶん失う
+  - id: E-06
+    kind: C
+    confirmed_by: リスク管理部門（架空）
+    confirmed_at: 2026-11-20
+    source: リスクシナリオの検討会（架空）
+    note: AZ 障害は年 0.1 回。幅は 0.05〜0.3 回
+  - id: E-07
+    kind: B
+    confidence: 確認済み
+    source: 障害の記録（架空）
+    note: DB 単体の障害は過去 6 年で 3 回
+  - id: E-08
+    kind: B
+    confidence: 推定
+    source: 対策の設計書（架空）
+    note: 切り替えは 6 分。DB は同期で複製するため、データを失わない。テストで確かめる前の値
+  - id: E-09
+    kind: B
+    confidence: 確認済み
+    source: 見積書（架空）
+
+components:
+  - {id: app, name: アプリ層, evidence: [E-03]}
+  - {id: db, name: データベース, evidence: [E-03]}
+
+journeys:
+  - id: J-01
+    name: 送金受付
+    critical: true
+    components: [app, db]
+    max_downtime_h: {value: 2, evidence: [E-01]}
+    max_data_loss_min: {value: 15, evidence: [E-01]}
+    impact:
+      points:
+        - {t_h: 1, value: 3000, evidence: [E-02]}
+        - {t_h: 2, value: 8000, evidence: [E-02]}
+        - {t_h: 4, value: 20000, evidence: [E-02]}
+        - {t_h: 8, value: 50000, evidence: [E-02]}
+        - {t_h: 24, value: 150000, evidence: [E-02]}
+
+scenarios:
+  - id: S-01
+    name: AZ 障害
+    type: az
+    severe_but_plausible: true
+    overhead_h: {value: 0.25, evidence: [E-04]}
+    frequency_per_year: {low: 0.05, base: 0.1, high: 0.3, evidence: [E-06]}
+    recovery_h:
+      app: {value: 4, evidence: [E-03]}
+      db: {value: 1.5, evidence: [E-05]}
+    data_loss_min:
+      db: {value: 5, evidence: [E-05]}
+  - id: S-02
+    name: DB 単体の障害
+    type: other
+    severe_but_plausible: true
+    overhead_h: {value: 0.25, evidence: [E-04]}
+    frequency_per_year: {value: 0.5, evidence: [E-07]}
+    recovery_h:
+      app: {value: 0, evidence: [E-05]}
+      db: {value: 1.5, evidence: [E-05]}
+    data_loss_min:
+      db: {value: 5, evidence: [E-05]}
+
+weaknesses:
+  - id: W-01
+    component: app
+    scenario: S-01
+    category: SINGLE_POINT_OF_FAILURE
+    severity: HIGH
+    summary: アプリが 1 つの AZ にだけある
+    evidence: [E-03]
+  - id: W-02
+    component: db
+    category: SINGLE_POINT_OF_FAILURE
+    severity: MEDIUM
+    summary: DB に待機系がなく、切り替えに 1.5 時間かかる
+    evidence: [E-05]
+
+measures:
+  - id: M-01
+    name: アプリ層を複数の AZ に置く
+    addresses: [W-01]
+    effects:
+      - {scenario: S-01, component: app, recovery_h: {value: 0.1, evidence: [E-08]}}
+    cost:
+      one_time: {value: 300, evidence: [E-09]}
+      annual_infra: {value: 240, evidence: [E-09]}
+      annual_ops: {value: 0, evidence: [E-09]}
+  - id: M-02
+    name: DB に待機系を置く（複数の AZ）
+    addresses: [W-02]
+    effects:
+      - scenario: S-01
+        component: db
+        recovery_h: {value: 0.1, evidence: [E-08]}
+        data_loss_min: {value: 0, evidence: [E-08]}
+      - scenario: S-02
+        component: db
+        recovery_h: {value: 0.1, evidence: [E-08]}
+        data_loss_min: {value: 0, evidence: [E-08]}
+    cost:
+      one_time: {value: 100, evidence: [E-09]}
+      annual_infra: {value: 600, evidence: [E-09]}
+      annual_ops: {value: 0, evidence: [E-09]}

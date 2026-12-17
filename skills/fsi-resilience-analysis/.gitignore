@@ -1,0 +1,16 @@
+# 分析の成果物。顧客の構成と障害モードを含むためコミットしない
+reports/
+*.xlsx
+resilience-radar.html
+resilience-radar.svg
+scores.json
+assessment.json
+failure-modes.json
+high-rpn-failure-modes.json
+
+# Python キャッシュ・テスト成果物・仮想環境
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.threatmodel/

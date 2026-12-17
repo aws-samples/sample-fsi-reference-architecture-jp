@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<!--
+  =====================================================================
+  結果評価レポート テンプレート (evaluation-report-template.html)
+  =====================================================================
+  本ファイルは fsi-ransomware-recover Skill の対話型モード Phase 3 で
+  生成する結果評価レポートのテンプレートである。AI エージェントは本テンプレートの
+  スタイル・セクション構造・配色・フォントを完全に踏襲し、データ部分のみを
+  差し替える形でレポートを生成する。
+
+  本ファイル内のデータは特定のお客様環境を想定したサンプルである。
+  実際の生成時はお客様のテスト実行結果に置き換えること。
+
+  詳細な仕様は同階層の template-spec.md を参照する。
+  =====================================================================
+-->
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AWS Backup リストアテスト実行結果評価レポート</title>
+<style>
+  :root {
+    /* 表紙・アクセント */
+    --navy-1: #0F2942;
+    --navy-2: #1E4D7B;
+    --teal: #1A7F8E;
+    --teal-light: #CCFBF1;
+    --gold: #C9A961;
+    --primary-light: #E8EEF7;
+    /* テキスト・背景 */
+    --text: #1F2933;
+    --text-muted: #5A6677;
+    --border: #E2E8F0;
+    --bg-page: #F4F6FA;
+    --bg-card: #F7F9FC;
+    --bg-soft: #FAFBFC;
+    /* 判定色 */
+    --green: #2E7D32;
+    --green-bg: #E8F5E9;
+    --green-row: #F5FBF5;
+    --yellow: #D69E2E;
+    --yellow-bg: #FFFFF0;
+    --yellow-row: #FEFCE8;
+    --orange: #DD6B20;
+    --orange-bg: #FFF4D9;
+    --orange-row: #FFFBF0;
+    --red: #C62828;
+    --red-bg: #FFE3E3;
+    --red-row: #FFF5F5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: "Inter", "Noto Sans JP", -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+    color: var(--text);
+    line-height: 1.75;
+    background: var(--bg-page);
+    margin: 0;
+    padding: 32px 16px;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    max-width: 980px;
+    margin: 0 auto 32px;
+    background: var(--bg-card);
+    box-shadow: 0 8px 32px rgba(15, 41, 66, 0.10), 0 2px 8px rgba(15, 41, 66, 0.06);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  /* 表紙 */
+  .cover {
+    background: linear-gradient(135deg, var(--navy-1) 0%, var(--navy-2) 60%, var(--teal) 100%);
+    color: #fff;
+    padding: 64px 72px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cover::before {
+    content: "";
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(201,169,97,0.25) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+  }
+  .cover .label {
+    color: var(--gold);
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    font-weight: 600;
+    margin-bottom: 8px;
+    position: relative;
+  }
+  .cover .phase-nav {
+    display: flex;
+    gap: 8px;
+    margin-top: 18px;
+    margin-bottom: 16px;
+    position: relative;
+    flex-wrap: wrap;
+  }
+  .cover .phase-nav .phase {
+    font-size: 12px;
+    line-height: 1.3;
+    padding: 5px 12px;
+    border-radius: 6px;
+    color: rgba(255,255,255,0.6);
+    border: 1px solid rgba(255,255,255,0.3);
+    text-align: center;
+  }
+  .cover .phase-nav .phase .ja { font-weight: 600; display: block; }
+  .cover .phase-nav .phase .en {
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+    margin-top: 1px;
+  }
+  .cover .phase-nav .phase.active {
+    color: var(--navy-1);
+    background: var(--gold);
+    border-color: var(--gold);
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  }
+  .cover h1 {
+    font-size: 34px;
+    font-weight: 800;
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+    position: relative;
+  }
+  .cover .subtitle {
+    color: rgba(255,255,255,0.85);
+    font-size: 16px;
+    margin: 0;
+    position: relative;
+  }
+  .cover .date {
+    margin-top: 32px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    border-top: 1px solid rgba(255,255,255,0.2);
+    padding-top: 16px;
+    position: relative;
+    letter-spacing: 0.03em;
+  }
+  /* 本文コンテナ */
+  .body { padding: 56px 72px; }
+  /* このレポートについて */
+  .about {
+    background: linear-gradient(135deg, #F8FAFC 0%, #EEF4FA 100%);
+    border-left: 3px solid var(--teal);
+    padding: 20px 24px;
+    margin: 0 0 40px;
+    font-size: 14px;
+    line-height: 1.9;
+    border-radius: 0 8px 8px 0;
+  }
+  .about h2 {
+    font-size: 11px;
+    color: var(--teal);
+    margin: 0 0 8px;
+    letter-spacing: 0.2em;
+    font-weight: 700;
+    padding: 0;
+    background: none;
+    border: none;
+  }
+  .about p { margin: 0 0 10px; }
+  .about p:last-child { margin-bottom: 0; }
+  /* セクション見出し */
+  h2.section {
+    font-size: 22px;
+    color: var(--navy-1);
+    margin: 48px 0 20px;
+    padding: 0 0 12px;
+    border-bottom: 2px solid var(--navy-1);
+    position: relative;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  h2.section::after {
+    content: "";
+    position: absolute;
+    bottom: -2px; left: 0;
+    width: 60px; height: 2px;
+    background: var(--gold);
+  }
+  /* KPI カード */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 20px 0 32px;
+  }
+  .kpi-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 4px 14px rgba(15,41,66,0.08);
+  }
+  .kpi-card .kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--navy-1);
+    margin: 0;
+  }
+  .kpi-card .kpi-value.good { color: var(--green); }
+  .kpi-card .kpi-value.warn { color: var(--orange); }
+  .kpi-card .kpi-value.bad { color: var(--red); }
+  .kpi-card .kpi-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 4px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+  }
+  /* テーブル */
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 12px 0 24px;
+    font-size: 13.5px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15,41,66,0.08);
+  }
+  th {
+    background: linear-gradient(180deg, var(--navy-1) 0%, var(--navy-2) 100%);
+    color: #fff;
+    text-align: left;
+    padding: 14px 16px;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+  }
+  td {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 16px;
+    vertical-align: top;
+  }
+  tbody tr:last-child td { border-bottom: none; }
+  table.findings-table tr.row-green td { background: var(--green-row); }
+  table.findings-table tr.row-yellow td { background: var(--yellow-row); }
+  table.findings-table tr.row-orange td { background: var(--orange-row); }
+  table.findings-table tr.row-red td { background: var(--red-row); }
+  /* 判定バッジ */
+  .verdict {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .verdict.green { color: var(--green); background: var(--green-bg); }
+  .verdict.yellow { color: var(--yellow); background: var(--yellow-bg); }
+  .verdict.orange { color: var(--orange); background: var(--orange-bg); }
+  .verdict.red { color: var(--red); background: var(--red-bg); }
+  /* Finding カード */
+  .item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 18px 0 20px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 4px 14px rgba(15,41,66,0.08);
+  }
+  .item-header {
+    padding: 14px 22px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .item-header.green { background: linear-gradient(180deg, var(--green) 0%, #1F5F22 100%); }
+  .item-header.yellow { background: linear-gradient(180deg, var(--yellow) 0%, #9A7B1C 100%); }
+  .item-header.orange { background: linear-gradient(180deg, var(--orange) 0%, #A0501A 100%); }
+  .item-header.red { background: linear-gradient(180deg, var(--red) 0%, #931E1E 100%); }
+  .item-header .num {
+    background: rgba(255,255,255,0.22);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; flex-shrink: 0;
+    font-size: 14px;
+  }
+  .item-header .title { flex: 1; font-weight: 700; font-size: 16px; }
+  .item-header .verdict-inline {
+    background: rgba(255,255,255,0.22);
+    padding: 4px 14px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .item-body { padding: 22px 26px; }
+  .item-body h4 {
+    font-size: 13px;
+    color: var(--navy-1);
+    margin: 16px 0 6px;
+    border-bottom: 1px dashed var(--border);
+    padding-bottom: 4px;
+    font-weight: 700;
+  }
+  .item-body h4:first-child { margin-top: 0; }
+  .item-body p { margin: 0 0 8px; font-size: 14px; }
+  .item-body ul { margin: 4px 0 8px; padding-left: 24px; font-size: 14px; }
+  .item-body li { margin-bottom: 4px; }
+  .item-body code {
+    background: #EDF2F7;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 12px;
+    color: var(--navy-1);
+  }
+  /* RTO テーブル */
+  .rto-table td:nth-child(2),
+  .rto-table td:nth-child(3),
+  .rto-table td:nth-child(4) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  /* 次のステップ */
+  .next-steps {
+    background: linear-gradient(135deg, #F8FAFC 0%, #EEF4FA 100%);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 32px 0 0;
+  }
+  .next-steps h3 {
+    color: var(--teal);
+    font-size: 14px;
+    margin: 0 0 12px;
+    font-weight: 700;
+  }
+  .next-steps ul { padding-left: 20px; font-size: 14px; }
+  .next-steps li { margin-bottom: 6px; }
+  /* フッター */
+  footer {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 16px 72px;
+    color: var(--text-muted);
+    font-size: 11px;
+    text-align: center;
+    letter-spacing: 0.05em;
+  }
+  /* 印刷 */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .page { box-shadow: none; margin: 0; border-radius: 0; }
+    .cover { padding: 40px 56px 36px; }
+    .body { padding: 40px 56px; }
+    h2.section { page-break-after: avoid; }
+    .item { page-break-inside: avoid; }
+    .kpi-grid { page-break-inside: avoid; }
+  }
+  @media (max-width: 768px) {
+    .cover { padding: 40px 24px 32px; }
+    .cover h1 { font-size: 24px; }
+    .body { padding: 32px 24px; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- 表紙 -->
+  <div class="cover">
+    <div class="label">AWS BACKUP RESTORE TESTING — PHASE 3</div>
+    <h1>リストアテスト<br>実行結果評価レポート</h1>
+    <div class="phase-nav">
+      <span class="phase"><span class="ja">評価</span><span class="en">Assess</span></span>
+      <span class="phase"><span class="ja">計画</span><span class="en">Plan</span></span>
+      <span class="phase active"><span class="ja">検証</span><span class="en">Evaluate</span></span>
+    </div>
+    <p class="subtitle">リストアテスト実行結果の自動分析と改善提案</p>
+    <div class="date">GENERATED — 2026-07-04 | 評価期間: 直近 90 日間 | Region: ap-northeast-1</div>
+  </div>
+
+  <div class="body">
+
+    <!-- このレポートについて -->
+    <div class="about">
+      <h2>ABOUT THIS REPORT</h2>
+      <p>本レポートは、AWS Backup Restore Testing で実行されたリストアテストの結果を自動分析し、テスト計画が期待どおりに機能しているか、改善すべき点があるかを評価したものである。成功率、RTO 実測値、バリデーション結果、スケジュール遵守状況の 4 軸で総合的に判定する。</p>
+      <p>本レポートは規制適合性を判定・保証するものではない。コンプライアンス判断は貴社の規制対応部門にご確認いただきたい。</p>
+    </div>
+
+    <!-- テスト実行サマリ -->
+    <h2 class="section">テスト実行サマリ</h2>
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <p class="kpi-value">24</p>
+        <p class="kpi-label">総ジョブ数</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-value good">91.7%</p>
+        <p class="kpi-label">成功率</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-value good">87.5%</p>
+        <p class="kpi-label">バリデーション合格率</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-value">8.3 分</p>
+        <p class="kpi-label">平均リストア時間</p>
+      </div>
+    </div>
+
+    <!-- 検出事項一覧 -->
+    <h2 class="section">検出事項一覧</h2>
+    <table class="findings-table">
+      <thead>
+        <tr>
+          <th style="width:80px">Severity</th>
+          <th style="width:260px">カテゴリ</th>
+          <th>概要</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="row-orange">
+          <td><span class="verdict orange">ORANGE</span></td>
+          <td>VALIDATION_FAILING</td>
+          <td>バリデーション失敗率 12.5% — S3 オブジェクト整合性チェックで 3 件失敗</td>
+        </tr>
+        <tr class="row-yellow">
+          <td><span class="verdict yellow">YELLOW</span></td>
+          <td>PARTIAL_RESOURCE_COVERAGE</td>
+          <td>EBS ボリュームのリストアテストが未実施（EC2, RDS, S3 のみカバー）</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 検出事項の詳細 -->
+    <h2 class="section">検出事項の詳細</h2>
+
+    <!-- Finding 1 -->
+    <div class="item">
+      <div class="item-header orange">
+        <div class="num">1</div>
+        <div class="title">VALIDATION_FAILING</div>
+        <span class="verdict-inline">ORANGE</span>
+      </div>
+      <div class="item-body">
+        <h4>検出内容</h4>
+        <p>直近 90 日間で実行された 24 件のリストアテストジョブのうち、3 件でデータバリデーションが失敗している（失敗率 12.5%）。いずれも S3 リソースに対するテストで、オブジェクト数の整合性チェックで不一致が検出された。</p>
+        <h4>数値エビデンス</h4>
+        <ul>
+          <li>バリデーション対象ジョブ: 24 件</li>
+          <li>バリデーション合格: 21 件 (87.5%)</li>
+          <li>バリデーション失敗: 3 件 (12.5%) — すべて S3</li>
+          <li>判定: 1 件以上の失敗で ORANGE</li>
+        </ul>
+        <h4>推奨アクション</h4>
+        <ul>
+          <li>失敗した 3 件のジョブ ID を特定し、リストア先の S3 バケットでオブジェクト数を確認</li>
+          <li>バリデーション Lambda のロジック（オブジェクト数比較）が大量オブジェクトバケットで正しく動作するか検証</li>
+          <li>バリデーションウィンドウ（現在 60 分）が S3 の大規模バケット復旧に十分か確認</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Finding 2 -->
+    <div class="item">
+      <div class="item-header yellow">
+        <div class="num">2</div>
+        <div class="title">PARTIAL_RESOURCE_COVERAGE</div>
+        <span class="verdict-inline">YELLOW</span>
+      </div>
+      <div class="item-body">
+        <h4>検出内容</h4>
+        <p>テスト計画のセレクションに EBS ボリュームが含まれていない。保護対象リソースには EBS が存在するが、リストアテストは EC2, RDS, S3 のみで実施されている。</p>
+        <h4>数値エビデンス</h4>
+        <ul>
+          <li>保護対象リソースタイプ: 4 種（EC2, RDS, S3, EBS）</li>
+          <li>テスト実行済みリソースタイプ: 3 種（EC2, RDS, S3）</li>
+          <li>未テスト: EBS</li>
+        </ul>
+        <h4>推奨アクション</h4>
+        <ul>
+          <li>テスト計画のセレクションに <code>EBS</code> リソースタイプを追加</li>
+          <li>EBS 固有の復旧パターン（スナップショットからのボリューム作成 + アタッチ）を考慮したバリデーション設計</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- RTO 分析 -->
+    <h2 class="section">RTO 分析</h2>
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">リソースタイプ別のリストア所要時間（分）。判定は OK（P90 ≤ 期待値 × 2）／ NG（P90 &gt; 期待値 × 2、ORANGE 判定）／ 要確認（期待値が取得できず比較不可）の 3 値。期待値は AWS の推定所要時間であり、業務上の目標 RTO との比較ではありません。</p>
+    <table class="rto-table">
+      <thead>
+        <tr>
+          <th>リソースタイプ</th>
+          <th style="text-align:right">P50</th>
+          <th style="text-align:right">P90</th>
+          <th style="text-align:right">Max</th>
+          <th style="width:80px">判定</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>EC2</td><td>4.2</td><td>6.8</td><td>9.1</td>
+          <td><span class="verdict green">OK</span></td>
+        </tr>
+        <tr>
+          <td>RDS (PostgreSQL)</td><td>12.5</td><td>18.3</td><td>23.7</td>
+          <td><span class="verdict green">OK</span></td>
+        </tr>
+        <tr>
+          <td>S3</td><td>2.1</td><td>3.8</td><td>5.2</td>
+          <td><span class="verdict green">OK</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- 次のステップ -->
+    <div class="next-steps">
+      <h3>次のステップ</h3>
+      <ul>
+        <li><strong>バリデーション失敗の原因調査</strong>: S3 テストジョブのログを確認し、オブジェクト数不一致の根本原因を特定</li>
+        <li><strong>テスト計画の拡充</strong>: EBS リソースタイプをセレクションに追加し、カバレッジ 100% を目指す</li>
+        <li><strong>定期再評価</strong>: 改善実施後、30-90 日後に本評価を再実行して改善効果を確認</li>
+      </ul>
+    </div>
+
+  </div><!-- .body -->
+
+</div><!-- .page -->
+
+<footer>
+  本レポートは AWS Backup の設定および実行結果を分析した参考情報です。評価項目・閾値は AWS 公式ドキュメントおよびセキュリティベストプラクティスに基づく運用上の推奨値であり、規制適合性を保証するものではありません。コンプライアンス判断は貴社の規制対応部門にご確認ください。<br>
+  GENERATED BY AWS BACKUP RESTORE TESTING SKILL — PHASE 3 EVALUATE · INTERACTIVE MODE
+</footer>
+
+</body>
+</html>
